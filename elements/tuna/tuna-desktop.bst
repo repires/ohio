@@ -9,7 +9,7 @@ sources:
 - kind: git_repo
   url: github:tuna-os/tuna-desktop.git
   track: main
-  ref: v1.0.0-beta.4-806-g792eef47ad09c43cdd1fe73fa03d9ed83c5cd5dc
+  ref: v1.0.0-beta.4-932-g6c2410812f271e340b399c8e1fc71ee541ad9132
 - kind: cargo2
   url: crates:crates
   ref:
@@ -181,10 +181,6 @@ sources:
     name: base16ct
     version: 1.0.0
     sha: fd307490d624467aa6f74b0eabb77633d1f758a7b25f12bceb0b22e08d9726f6
-  - kind: registry
-    name: base64
-    version: 0.22.1
-    sha: 72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6
   - kind: registry
     name: base64
     version: 0.23.1
@@ -670,6 +666,10 @@ sources:
     version: 0.3.7
     sha: 1e6853b52649d4ac5c0bd02320cddc5ba956bdb407c4b75a2c6b75bf51500f8c
   - kind: registry
+    name: fearless_simd
+    version: 1.3.0
+    sha: 6a7107516a8be9a4ffe92495f3dbfe04348be0ad18f17c67a1d846511f99e599
+  - kind: registry
     name: fiat-crypto
     version: 0.2.9
     sha: 28dea519a9695b9977216879a3ebfddf92f1c08c05d984f8996aecd6ecdc811d
@@ -681,6 +681,22 @@ sources:
     name: field-offset
     version: 0.3.6
     sha: 38e2275cc4e4fc009b0669731a1e5ab7ebf11f469eaede2bab9309a5b4d6057f
+  - kind: registry
+    name: filtra
+    version: 0.1.1
+    sha: f4fe2f96c3e8a70b25d12e19aee14e2680d8a8655e568debdc42803873014adc
+  - kind: registry
+    name: filtra_core
+    version: 0.1.1
+    sha: 4d882e6081d3977a22432dd752f4b031e0ec36b0dc7b038dd245b48c79b59a85
+  - kind: registry
+    name: filtra_kernels
+    version: 0.1.1
+    sha: db6d702fd6fdb7ee6853aa518ede0e9eeb872f3ae0808e461d9f9c0ab2b851dc
+  - kind: registry
+    name: filtra_types
+    version: 0.1.1
+    sha: 41f1c187a92e1ee39a2e70ca7c569d53302c13ed721cce8deefe834595263d9f
   - kind: registry
     name: find-msvc-tools
     version: 0.1.14
@@ -1371,8 +1387,8 @@ sources:
     sha: bb85c154ba489f01b25c0d36ae69a87e4a1c73a72631fc6c0eb6dde34a73e44b
   - kind: registry
     name: moxcms
-    version: 0.9.2
-    sha: 561875e11b3d8618524f974f85e4bbd05a64a112b8f7541ffcc236b5166c0564
+    version: 0.9.3
+    sha: 4f3bde630df94effd8757e7c27b9d9871141a5f79f1b39727c7ace2e47c5a0bf
   - kind: registry
     name: multiversion_no_op
     version: 1.0.0
@@ -1742,6 +1758,10 @@ sources:
     version: 0.1.30
     sha: d55d956fa96f5ec02be2e13af0e20391a5aa83d6a074e3ad368959d0fab299ea
   - kind: registry
+    name: pxfm
+    version: 0.2.1
+    sha: 5688da11ccf90d77535f99e6ea6db13c1c8930cfd0f48a28e00127750724006d
+  - kind: registry
     name: qoi
     version: 0.4.1
     sha: 7f6d64c71eb498fe9eae14ce4ec935c555749aef511cca85b5568910d6e48001
@@ -1863,8 +1883,8 @@ sources:
     sha: d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4
   - kind: registry
     name: resvg
-    version: 0.50.0
-    sha: 77bb4b284cf8a5c8ae721594af53387fb755d2196fddb32b2acfb4fa9251fa0c
+    version: 0.51.0
+    sha: 30b1d5d388d99fc4d575e4bb7c649638990e4468b1f4ac17ac6a92f974f96851
   - kind: registry
     name: rgb
     version: 0.8.53
@@ -1891,8 +1911,8 @@ sources:
     sha: 72f81bee8c8ef9b577d1681a70ebbc962c232461e397b22c208c43c04b67a155
   - kind: registry
     name: roxmltree
-    version: 0.21.2
-    sha: 9da7f59328b09405b181fee1018925fad50f157afb43c0c0f5c522c256dd5907
+    version: 0.21.3
+    sha: 4a9cd7b33b8883867a277a43930e18c9ba8a6e0c4950fddc95e4bab50609787a
   - kind: registry
     name: ruma
     version: 0.18.0
@@ -1947,8 +1967,8 @@ sources:
     sha: e5e76742e5294153d4dde1207dbec5bdd81eef6fabdc0d2118babadabfd858aa
   - kind: registry
     name: rustls
-    version: 0.23.48
-    sha: 86c8de8f13bac4bb046743409c751e2343621c0293a805c143ede57c5c95c3f8
+    version: 0.23.49
+    sha: 4f50569e424c72a5b49c9f321ca3ecde65f8eb362d4e4c97d651575eb6bec11f
   - kind: registry
     name: rustls-native-certs
     version: 0.8.5
@@ -2371,8 +2391,8 @@ sources:
     sha: f00cd2407bb42c0ef17be88d4cf020f5cceffd121665bac9b8b9493a369b3b1a
   - kind: registry
     name: usvg
-    version: 0.50.0
-    sha: bdb896f04730b97805bbc3191fc57e4bf03face0f14577dd42e783c4d8c98802
+    version: 0.51.0
+    sha: df9fda038c83cfdaa2e872e0ca3256df6e5c31961285e316e642520c66d72074
   - kind: registry
     name: utf8-zero
     version: 0.8.1
@@ -2766,9 +2786,13 @@ sources:
     version: 1.0.23
     sha: 29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b
   - kind: registry
+    name: zocket
+    version: 0.2.1
+    sha: 5c1011bb7a399425406a26c6f596feccb54832e0aa26faec7281561a5c514cc1
+  - kind: registry
     name: zruntime
-    version: 0.2.4
-    sha: ac67096b97c00742108c4674db6bb6178adb78c4b66a506b0e4a7a9593aa5d9e
+    version: 0.2.5
+    sha: 48c0667dd8e1db295f4b839a567215743351653ab1668026f47bf8ebc848eb23
   - kind: registry
     name: zune-core
     version: 0.5.3
