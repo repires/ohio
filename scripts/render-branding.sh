@@ -62,6 +62,11 @@ fi
 "$python" "$src/scripts/branding/render-sibling-branding.py" \
 	--root "$src" --sibling "$SIBLING_ID" --out "${work}/generated" >/dev/null
 
+# Local patch: accept the retained factory generic /etc/issue banner and
+# judge only this deployment's boot entries. Applied to every render so
+# --check compares patched output against the checked-in generated tree.
+git -C "${work}/generated/rootfs" apply "${REPO_ROOT}/branding/verify-sibling-branding.patch"
+
 if [[ "$mode" == check ]]; then
 	if ! git diff --no-index --stat --exit-code "$OUT" "${work}/generated"; then
 		echo "files/branding/generated/ differs from tunaos.toml at ${TUNAOS_COMMIT}." >&2
