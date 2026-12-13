@@ -100,6 +100,7 @@ TRACKED = [
     ("bluefin-nvidia/nvidia-vaapi-driver.bst", "nvidia-vaapi-driver", ""),
     ("gaming/xorg-lib-xmu.bst", "libXmu", ""),
     ("gaming/xorg-lib-xres.bst", "libXres", ""),
+    ("tuna/xorg-xprop.bst", "xprop", ""),
     # Branch heads: every update is unreleased code.
     ("bluefin/gnome-ponytail-daemon.bst", "gnome-ponytail-daemon",
      "review: unreleased branch head"),
