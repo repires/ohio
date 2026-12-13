@@ -1,0 +1,29 @@
+Upstream-Status: Pending
+# zbus copies the `Initialized` method's doc comment into the D-Bus
+# introspection XML as a comment. Its `` `--signal-init` `` contains
+# `--`, which XML 1.0 section 2.5 forbids inside a comment, so strict
+# parsers reject the whole reply (tuna-os/ohio#176). Drop the dashes
+# from both doc copies of the phrase.
+# Exit: Drop once tuna-desktop fixes the doc comment upstream and the
+# pinned ref passes it.
+
+--- a/crates/compositor/src/session_manager.rs
++++ b/crates/compositor/src/session_manager.rs
+@@ -48,7 +48,7 @@
+ //! the `QueryEndSession` round and leaves the rest to logind (see
+ //! `really_ends`). While the session ends `IsSessionRunning` is
+ //! false and `RegisterClient` fails `NotInRunning`. `Initialized`
+-//! (gnome-session-ctl `--signal-init`, from
++//! (gnome-session-ctl `signal-init`, from
+ //! `gnome-session-initialized.target`) moves the session from
+ //! initialization to running and sends `SessionRunning`; a second call
+ //! fails `NotInInitialization`. Unlike gnome-session, nothing waits for
+@@ -909,7 +909,7 @@ impl Manager {
+         }
+     }
+
+-    /// `gsm_manager_initialized`: gnome-session-ctl `--signal-init`
++    /// `gsm_manager_initialized`: gnome-session-ctl `signal-init`
+     /// (`gnome-session-initialized.target`) says the session's services
+     /// are up; the session starts running and `SessionRunning` goes out.
+     /// A second call, or one after the session ended, is refused.

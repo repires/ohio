@@ -9,7 +9,8 @@ sources:
 - kind: git_repo
   url: github:tuna-os/tuna-desktop.git
   track: main
-  ref: v1.0.0-beta.4-961-g72cd622fbbc5cb1a415abffe78ff90a2021899c6
+- kind: patch
+  path: patches/tuna-desktop/0001-session-manager-xml-comment.patch
 - kind: cargo2
   url: crates:crates
   ref:
