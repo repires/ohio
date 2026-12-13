@@ -1,0 +1,24 @@
+From: Ohio maintainers
+Subject: [PATCH] chairlift: disable desktop_integrations_group
+
+ChairLift defaults desktop_integrations_group to enabled and probes
+for the gnome-extensions binary to list/manage GNOME Shell extensions.
+Ohio ships tuna-extensions instead; gnome-extensions is absent, so the
+probe fails. Explicitly disable the group to omit unsupported
+GNOME-only controls.
+
+Fixes tuna-os/ohio#172
+---
+ system_files/shared/usr/share/chairlift/config.yml | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/system_files/shared/usr/share/chairlift/config.yml b/system_files/shared/usr/share/chairlift/config.yml
+--- a/system_files/shared/usr/share/chairlift/config.yml
++++ b/system_files/shared/usr/share/chairlift/config.yml
+@@ -71,6 +71,8 @@ features_page:
+   features_group:
+     enabled: false
++  desktop_integrations_group:
++    enabled: false
+ 
+ help_page:

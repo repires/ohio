@@ -13,6 +13,8 @@ sources:
 # Drop this patch once common ships dual-theme by default.
 - kind: patch
   path: patches/common/0002-ghostty-dual-theme.patch
+- kind: patch
+  path: patches/common/0003-chairlift-disable-desktop-integrations.patch
 - kind: git_module
   url: github:projectbluefin/branding/
   path: bluefin-branding
