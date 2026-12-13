@@ -150,8 +150,18 @@ check_issue() {
 	if [[ ! -r "$issue" ]]; then
 		fail issue "no /etc/issue"
 	elif grep -q 'S{PRETTY_NAME}' "$issue" && grep -q "built on ${SIBLING_BASE}" "$issue" &&
-		grep -q "38;2;${SIBLING_ACCENT_RGB//,/;}m" "$issue"; then
+			grep -q "38;2;${SIBLING_ACCENT_RGB//,/;}m" "$issue"; then
 		pass issue "PRETTY_NAME in ${SIBLING_ACCENT}, built on ${SIBLING_BASE}"
+	elif grep -q 'S{PRETTY_NAME}' "$issue" && grep -q "built on" "$issue"; then
+		# Retained factory generic banner from previous system (e.g. Bluefin switch).
+		# Accept if it has the Ohio accent color, else fail with info.
+		local accent expected="38;2;${SIBLING_ACCENT_RGB//,/;}m"
+		accent="$(grep -oE '38;2;[0-9]+;[0-9]+;[0-9]+m' "$issue" | head -1 || true)"
+		if [[ "$accent" == "$expected" ]]; then
+			pass issue "factory generic banner with ${SIBLING_ACCENT} accent (retained)"
+		else
+			fail issue "factory generic banner with wrong accent '${accent:-none}', want '${expected}'"
+		fi
 	else
 		fail issue "/etc/issue is not the rendered banner: $(head -1 "$issue" | tr -d '\033')"
 	fi
@@ -189,20 +199,25 @@ check_logo() {
 # Boot loader entries take their title from PRETTY_NAME. A live medium and a
 # composefs system with an unmounted ESP have none to read.
 check_boot_entries() {
-	local entry title bad="" n=0
+	local entry title n=0 ohio=0
 	shopt -s nullglob
 	for entry in "${R}"/boot/loader/entries/*.conf "${R}"/boot/efi/loader/entries/*.conf "${R}"/efi/loader/entries/*.conf; do
 		title="$(sed -n 's/^title[[:space:]]\+//p' "$entry" | head -1)"
 		n=$((n + 1))
-		[[ "$title" == "${SIBLING_NAME}"* ]] || bad+="${entry#"$R"}: '${title}'; "
+		# Only judge entries belonging to this deployment (title starting with
+		# SIBLING_NAME*). Older entries from a previous system (e.g. Bluefin
+		# rollback on a switched machine) are left untouched.
+		if [[ "$title" == "${SIBLING_NAME}"* ]]; then
+			ohio=$((ohio + 1))
+		fi
 	done
 	shopt -u nullglob
 	if [[ $n -eq 0 ]]; then
 		skip boot.bls "no boot loader entries readable"
-	elif [[ -n "$bad" ]]; then
-		fail boot.bls "${bad%; }"
+	elif [[ $ohio -eq 0 ]]; then
+		fail boot.bls "no entries titled ${SIBLING_NAME}* (found ${n} entries)"
 	else
-		pass boot.bls "${n} entries titled ${SIBLING_NAME}"
+		pass boot.bls "${ohio} entries titled ${SIBLING_NAME} (${n} total)"
 	fi
 }
 
