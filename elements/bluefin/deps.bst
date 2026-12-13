@@ -89,6 +89,7 @@ depends:
   - bluefin/password-auth.bst
   - bluefin/fprintd-fingerprint-auth.bst
   - bluefin/oo7-passwd-pam.bst
+  - bluefin/gdm-password.bst
   - bluefin/oo7-daemon-no-root.bst
   - bluefin/pam-u2f.bst
   # efibootmgr and mokutil stay in every image: the Secure Boot tools in
