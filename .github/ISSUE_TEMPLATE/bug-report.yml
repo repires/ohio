@@ -18,6 +18,8 @@ body:
         |---|---|---|
         | Specific report | "Screen blanks on suspend on AMD ZBook, `journalctl` shows `amdgpu: failed to idle ring`" | Goes to **Ready** — an agent can pick this up today |
 
+        Reports file to `https://github.com/tuna-os/ohio/issues/`. The built-in reporter (`ujust report`) files here automatically.
+
         **Prefer the built-in reporter.** `ujust report` (or **Report a Problem** from the app grid) captures your image, kernel, extensions, hardware, and failed units, shows you the report, and files the issue for you. If it already filed an issue on your behalf, add a comment there instead of opening a second one. Use this form when the reporter is unavailable.
 
   - type: markdown

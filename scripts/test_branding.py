@@ -145,6 +145,14 @@ class BrandingSourceTests(unittest.TestCase):
         self.assertIn(f'NAME="{env["SIBLING_NAME"]}"\n', rendered)
         self.assertIn(f'LOGO="{env["TUNAOS_PROJECT_ID"]}"\n', rendered)
         self.assertIn("ANSI_COLOR=", rendered)
+        # Element script derives this repo's URLs from SIBLING_IMAGE and
+        # skips the generated umbrella SBUG/SUPPORT/HOME lines.
+        self.assertIn('REPO_WEB="https://github.com/${SIBLING_IMAGE#ghcr.io/}"', text)
+        self.assertIn("BUG_REPORT_URL=", text)
+        self.assertIn("${REPO_WEB}/issues/", text)
+        self.assertNotIn('SIBLING_BUG_REPORT_URL', text)
+        self.assertNotIn('SIBLING_HOME_URL', text)
+
 
     def test_no_hand_written_branding(self):
         result = subprocess.run(["bash", str(ROOT / "scripts/check-branding-hardcodes.sh")],

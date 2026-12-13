@@ -50,6 +50,7 @@ config:
           # A flavor names itself in VARIANT (the runtime check allows it).
           case "${line}" in
             VARIANT\=*|VARIANT_ID\=*) [ -n "${variant}" ] && continue ;;
+            BUG_REPORT_URL\=*|SUPPORT_URL\=*|HOME_URL\=*) continue ;;
           esac
           printf '%s\n' "${line}"
         done <os-release
@@ -62,6 +63,12 @@ config:
         echo "IMAGE_FLAVOR=\"${IMAGE_FLAVOR}\""
         echo "VERSION_ID=\"${VERSION_ID}\""
         echo "IMAGE_VERSION=\"${IMAGE_VERSION}\""
+        # Sibling URLs point at umbrella tuna-os/tunaos; Ohio images
+        # report to this repo, derived from SIBLING_IMAGE (ghcr.io/<owner>/<repo>).
+        REPO_WEB="https://github.com/${SIBLING_IMAGE#ghcr.io/}"
+        echo "BUG_REPORT_URL=\"${REPO_WEB}/issues/\""
+        echo "SUPPORT_URL=\"${REPO_WEB}/issues/\""
+        echo "HOME_URL=\"${REPO_WEB}\""
         if [ -n "${variant}" ]; then
           variant_id="$(printf '%s' "${variant}" | tr 'A-Z ' 'a-z-')"
           printf 'VARIANT="%s"\nVARIANT_ID=%s\n' "${variant}" "${variant_id}"

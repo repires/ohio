@@ -116,6 +116,25 @@ config:
     cp -r system_files/bluefin/etc/./ "%{install-root}%{sysconfdir}/"
     cp -r system_files/shared/etc/./ "%{install-root}%{sysconfdir}/"
     cp -r bluefin-branding/system_files/etc/./ "%{install-root}%{sysconfdir}/"
+    # Ohio owns bug reporting (tuna-os/ohio#163): point the chairlift help
+    # links, the Report launcher description and the chairlift launcher at
+    # Ohio instead of Bluefin. Fail if an anchor changes upstream.
+    CHAIRLIFT_CFG="%{install-root}%{datadir}/chairlift/config.yml"
+    REPORT_DESKTOP="%{install-root}%{datadir}/applications/io.projectbluefin.Report.desktop"
+    CHAIRLIFT_DESKTOP="%{install-root}%{datadir}/applications/io.projectbluefin.chairlift.desktop"
+    for f in "${CHAIRLIFT_CFG}" "${REPORT_DESKTOP}" "${CHAIRLIFT_DESKTOP}"; do
+      if [ ! -f "${f}" ]; then echo "ERROR: ${f} missing after system_files copy" >&2; exit 1; fi
+    done
+    sed -i 's#^\(\s*website:\)\s*https://projectbluefin\.io/\s*$#\1 https://github.com/tuna-os/ohio/#' "${CHAIRLIFT_CFG}"
+    sed -i 's#^\(\s*issues:\)\s*https://issues\.projectbluefin\.io/\s*$#\1 https://github.com/tuna-os/ohio/issues/#' "${CHAIRLIFT_CFG}"
+    sed -i 's#^\(\s*chat:\)\s*https://docs\.projectbluefin\.io/\s*$#\1 https://github.com/tuna-os/ohio/#' "${CHAIRLIFT_CFG}"
+    sed -i 's/maintain your Bluefin system/maintain your Ohio system/' "${CHAIRLIFT_DESKTOP}"
+    sed -i 's/to Bluefin with a reviewed/to Ohio with a reviewed/' "${REPORT_DESKTOP}"
+    if grep -q 'projectbluefin\.io' "${CHAIRLIFT_CFG}" || grep -q 'maintain your Bluefin system' "${CHAIRLIFT_DESKTOP}" || grep -q 'to Bluefin with a reviewed' "${REPORT_DESKTOP}"; then
+      echo "ERROR: Ohio routing anchors changed upstream; re-fit chairlift/Report patches" >&2
+      exit 1
+    fi
+
 
     # GNOME's Extension Manager installs GNOME Shell extensions, which Tuna
     # Desktop cannot run; Tuna's own Extensions app replaces it. Drop

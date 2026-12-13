@@ -4,7 +4,7 @@ Ohio's primary design goal is a **built-in quality feedback loop** where every
 layer of the system — users, contributors, agents, maintainers, and hardware —
 produces structured evidence that flows back into the next iteration.
 
-This feedback loop design is inherited from Dakota, Ohio's upstream, and the
+Ohio's issue tracker is `https://github.com/tuna-os/ohio/issues/`. This feedback loop design is inherited from Dakota, Ohio's upstream, and the
 machinery described here (ujust report/confirm/verify, Prow, actionadon) is
 Ohio's live workflow.
 
