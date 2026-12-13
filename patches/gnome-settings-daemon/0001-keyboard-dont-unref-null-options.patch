@@ -1,0 +1,28 @@
+From 608c079ce73684fd75dfbebf4ec8df92b1f522c6 Mon Sep 17 00:00:00 2001
+From: repires <repires@users.noreply.github.com>
+Date: Sun, 13 Dec 2026 16:16:43 +0000
+Subject: [PATCH] keyboard: don't unref NULL options variant
+
+g_settings_get_user_value() returns NULL when the user has no explicit value for KEY_KEYBOARD_OPTIONS, which is the normal case on a fresh login. maybe_create_initial_settings() then fell through to an unconditional g_variant_unref(NULL), tripping the assertion in g_variant_unref on every login session registration. Only unref when a value was returned.
+Upstream-Status: Pending
+---
+ plugins/keyboard/gsd-keyboard-manager.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/plugins/keyboard/gsd-keyboard-manager.c b/plugins/keyboard/gsd-keyboard-manager.c
+index 18a025c..a6dbeb2 100644
+--- a/plugins/keyboard/gsd-keyboard-manager.c
++++ b/plugins/keyboard/gsd-keyboard-manager.c
+@@ -326,7 +326,8 @@ maybe_create_initial_settings (GsdKeyboardManager *manager)
+         options = g_settings_get_user_value (settings, KEY_KEYBOARD_OPTIONS);
+         if (options == NULL)
+                 get_options_from_xkb_config (manager);
+-        g_variant_unref (options);
++        else
++                g_variant_unref (options);
+ }
+ 
+ static void
+-- 
+2.39.5
+

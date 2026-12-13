@@ -192,6 +192,11 @@ PINNED = {
     "tuna/gnome-control-center.bst": "the release gnome-build-meta's core/gnome-control-center.bst "
                                      "builds, plus a patch queue: rebase the patches and move it "
                                      "with each junction bump",
+    # Override of gnome-build-meta's core/gnome-settings-daemon.bst (see the
+    # element's header): keyboard NULL unref patch queue on the same 51.1 release.
+    "tuna/gnome-settings-daemon.bst": "the release gnome-build-meta's core/gnome-settings-daemon.bst "
+                                      "builds, plus a patch queue: rebase the patches and move it "
+                                      "with each junction bump",
     "tuna/bazaar.bst": "the curated page's banner is the albacore wallpaper tuna/branding.bst "
                        "installs, pinned by checksum; a new banner is a branding decision",
     "tuna/branding.bst": "TunaOS artwork pinned by its anime-wallpaper record checksum; "

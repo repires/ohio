@@ -41,6 +41,9 @@ config:
     # page (see the element)
     core/gnome-control-center.bst: tuna/gnome-control-center.bst
 
+    # Ohio: Settings Daemon with the keyboard NULL unref fix (see the element)
+    core/gnome-settings-daemon.bst: tuna/gnome-settings-daemon.bst
+
     # Override to track bootc ahead of gnome-build-meta upstream (gnome-50 is at v1.12.1)
     # Remove when gnome-50 ships bootc >= v1.15.1 and files are identical
     gnomeos-deps/bootc.bst: gnomeos-deps/bootc.bst
