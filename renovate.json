@@ -1,9 +1,10 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Ohio's Renovate config, modeled on tuna-os/tromso's renovate.json: the shared tuna-os policy covers GitHub Actions, container images and pinned Python requirements, and pull requests target testing, the default branch. Renovate cannot parse .bst files; track-bst-sources.yml and track-tuna-desktop.yml update BuildStream sources. ignorePaths leaves out the composite actions and the Dakota workflows that Ohio keeps disabled.",
+  "description": "Ohio's Renovate config, modeled on tuna-os/tromso's renovate.json: the shared tuna-os policy covers GitHub Actions, container images and pinned Python requirements, and pull requests target testing, the default branch. Renovate cannot parse .bst files; track-bst-sources.yml and track-tuna-desktop.yml update BuildStream sources. ignorePaths leaves out the composite actions and the Dakota workflows that Ohio keeps disabled. Ohio is a GitHub fork of projectbluefin/dakota, and Renovate skips forks unless their own config sets forkProcessing to enabled.",
   "extends": [
     "local>tuna-os/.github"
   ],
+  "forkProcessing": "enabled",
   "ignorePaths": [
     ".github/actions/**",
     ".github/workflows/build.yml",
