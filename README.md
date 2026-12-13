@@ -20,8 +20,24 @@ Ohio is [Bluefin Dakota](https://github.com/projectbluefin/dakota) with [Tuna De
 <p align="center"><sub>The latest passing <a href=".github/workflows/test-plain-install.yml">install test</a>: <code>:testing</code> installed in QEMU, first boot logged in to Tuna, and fastfetch in a terminal on the desktop, read back by OCR. The image digest and CI run are in <a href="https://github.com/tuna-os/ohio/blob/ci-screenshots/verification/provenance.json">provenance.json</a>.</sub></p>
 <!-- END E2E VERIFICATION -->
 
+## Get Ohio
+
+**Install media, built in your browser:** [iso.tunaos.org](https://iso.tunaos.org) builds a bootable USB image for Ohio. Pick Ohio, write it to a USB stick, and boot it.
+
+**Or write it with Escape Hatch:** [Escape Hatch](https://github.com/tuna-os/media-writer) writes the Ohio installer image to a USB stick, and can also move a Windows machine straight to Ohio.
+
+**Already running a bootc system?** Switch in place and keep your accounts and data:
+
+```sh
+sudo bootc switch ghcr.io/tuna-os/ohio:stable
+```
+
+Use `:testing` for the daily build.
+
+**Live ISO:** there is no direct ISO download. Every build produces a signed Live ISO that is boot-tested in CI and kept as a [GitHub Actions artifact](https://github.com/tuna-os/ohio/actions/workflows/build-iso.yml); the installer image above is built from that same verified image.
+
 > [!WARNING]
-> **Pre-alpha.** Ohio is not published or offered in TunaOS installers yet. It is listed when it reaches parity with the other TunaOS BuildStream images ([#6](https://github.com/tuna-os/ohio/issues/6)).
+> **Pre-alpha.** Use a VM or a machine you can reinstall. Remaining parity work is tracked in [#6](https://github.com/tuna-os/ohio/issues/6).
 
 ## What is different from Dakota
 
@@ -56,15 +72,7 @@ Remaining parity work is tracked in [#6](https://github.com/tuna-os/ohio/issues/
 
 ## Try it
 
-Ohio is pre-alpha: use a VM or a machine you can reinstall.
-
-**Switch an existing bootc system** (keeps accounts and data):
-
-```sh
-sudo bootc switch ghcr.io/tuna-os/ohio:stable
-```
-
-Use `:testing` instead for the daily build.
+Ohio is pre-alpha: use a VM or a machine you can reinstall. Download routes are in [Get Ohio](#get-ohio) above.
 
 **Verify the image signature.** CI signs each digest twice with cosign: once with no key, and once with Ohio's key, [`files/tuna/signing/tuna-os.pub`](files/tuna/signing/tuna-os.pub). An installed Ohio takes an update only when it has the key signature. Both checks need cosign 3.0 or later; cosign 2.x does not find the keyless signature and reports `no matching signatures`.
 
