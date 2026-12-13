@@ -1,0 +1,1 @@
+Fixed: Xwayland AT-SPI startup hook now publishes the AT-SPI bus address on the X11 root window. The hook execs `xprop`, which the desktop image did not ship, so the property never landed and X11 accessibility apps could not find the bus. Ohio now builds xprop 1.2.8 and includes it in the tuna desktop.

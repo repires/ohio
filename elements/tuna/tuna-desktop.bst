@@ -2834,6 +2834,7 @@ depends:
 - freedesktop-sdk.bst:components/pipewire.bst
 - freedesktop-sdk.bst:components/fontconfig.bst
 - freedesktop-sdk.bst:components/xwayland.bst
+- tuna/xorg-xprop.bst
 - freedesktop-sdk.bst:components/geoclue.bst
 - freedesktop-sdk.bst:components/linux-pam.bst
 - freedesktop-sdk.bst:components/python3.bst
