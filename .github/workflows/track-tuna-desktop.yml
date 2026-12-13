@@ -3,8 +3,12 @@ name: Track Tuna Desktop
 # Ohio builds Tuna Desktop from its main branch. Dakota's track-bst-sources
 # needs projectbluefin's bot credentials and is disabled here, so this job
 # runs the same `just update-sources` for tuna/tuna-desktop.bst alone (the
-# git ref and the cargo2 crates from the new Cargo.lock) and commits the
-# bump to testing before the nightly build-ohio run picks it up.
+# git ref and the cargo2 crates from the new Cargo.lock) and opens a pull
+# request on auto/track-tuna-desktop, so the bump passes the same required
+# checks as any other change to testing. It pushes and opens the PR with the
+# tuna-os org secret BST_BOT_TOKEN, or BOT_TOKEN, when set (as
+# track-bst-sources.yml does), because a PR opened with GITHUB_TOKEN starts no
+# pull_request workflows.
 
 on:
   schedule:
@@ -17,6 +21,7 @@ concurrency:
 
 permissions:
   contents: write
+  pull-requests: write
 
 env:
   BST2_IMAGE: registry.gitlab.com/freedesktop-sdk/infrastructure/freedesktop-sdk-docker-images/bst2@sha256:ca6001c4fb10ddab1a6d48d50f781e09bcf9525321338ab2935962dd4f5196cc
@@ -29,6 +34,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: testing
+          token: ${{ secrets.BST_BOT_TOKEN || secrets.BOT_TOKEN || secrets.GITHUB_TOKEN }}  # zizmor: ignore[artipacked] the PR step pushes the tracking branch with the persisted token
 
       - name: Setup Just
         uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0 # zizmor: ignore[unpinned-tools]
@@ -40,7 +46,10 @@ jobs:
           BST2_IMAGE: ${{ env.BST2_IMAGE }}
         run: just update-sources --element tuna/tuna-desktop.bst
 
-      - name: Commit the bump to testing
+      - name: Open or update the tracking pull request
+        env:
+          GH_TOKEN: ${{ secrets.BST_BOT_TOKEN || secrets.BOT_TOKEN || secrets.GITHUB_TOKEN }}
+          BRANCH: auto/track-tuna-desktop
         run: |
           set -euo pipefail
           if git diff --quiet -- elements/tuna/tuna-desktop.bst; then
@@ -50,7 +59,15 @@ jobs:
           ref=$(grep -m1 -E '^\s*ref: v' elements/tuna/tuna-desktop.bst | awk '{print $2}')
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
           git add elements/tuna/tuna-desktop.bst
-          git commit -m "tuna-desktop: track main (${ref})"
-          git push origin HEAD:testing
-          echo "- tuna-desktop now at \`${ref}\`" >> "$GITHUB_STEP_SUMMARY"
+          git commit -m "chore(deps): track tuna-desktop main (${ref})"
+          git push --force origin "HEAD:refs/heads/${BRANCH}"
+          title="chore(deps): track tuna-desktop main (${ref})"
+          body="Moves tuna/tuna-desktop.bst to tuna-desktop's main at \`${ref}\`, from [this run](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})."
+          if gh pr view "$BRANCH" --json state -q .state 2>/dev/null | grep -qx OPEN; then
+            gh pr edit "$BRANCH" --title "$title" --body "$body"
+          else
+            gh pr create --base testing --head "$BRANCH" --title "$title" --body "$body"
+          fi
+          echo "- tuna-desktop tracking PR now at \`${ref}\`" >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,20 @@
+# yamllint config for test.yml's yamllint gate. Line length and the
+# truthy `on:` key are GitHub Actions and BuildStream conventions, and the
+# tree mixes indented and flush sequences, so only consistency is checked.
+extends: default
+rules:
+  line-length: disable
+  document-start: disable
+  truthy: disable
+  comments-indentation: disable
+  comments:
+    min-spaces-from-content: 1
+  indentation:
+    spaces: consistent
+    indent-sequences: whatever
+  braces:
+    level: warning
+    max-spaces-inside: 1
+  brackets:
+    level: warning
+    max-spaces-inside: 1

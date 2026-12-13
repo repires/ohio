@@ -40,8 +40,8 @@ env:
 # Ohio has no projectbluefin mergeraptor app, so the PR jobs push and open
 # PRs with the tuna-os org secret BST_BOT_TOKEN, or BOT_TOKEN, when set
 # (tuna-os/tromso's pattern) and with GITHUB_TOKEN otherwise. PRs opened with GITHUB_TOKEN do not start
-# pull_request workflows. tuna/tuna-desktop.bst is also committed straight
-# to testing by track-tuna-desktop.yml.
+# pull_request workflows. tuna/tuna-desktop.bst also gets its own PR from
+# track-tuna-desktop.yml.
 jobs:
   tracking-matrix:
     if: github.event_name != 'workflow_dispatch' || inputs.group != 'core-junctions'
