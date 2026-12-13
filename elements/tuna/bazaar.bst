@@ -8,6 +8,12 @@
 # - /etc/bazaar/tuna-curated.yaml and its banner: a TunaOS banner and a
 #   "Tuna Recommends" row on top of Bluefin's curated page (0010);
 # - a user preset that enables bazaar.service, so the store stays warm.
+# - /usr/bin/fusermount3 setuid root: BuildStream staging strips suid bits
+#   from staged dependencies, so the fuse3 copy this element stages is
+#   installed 4755, as in Fedora's fusermount3 package (sudo-rs.bst does the
+#   same for sudo). Without the bit, unprivileged users cannot mount FUSE
+#   filesystems and Bazaar's Flatpak installs fail with "fusermount3: mount
+#   failed: Operation not permitted" (tuna-os/ohio#161).
 #
 # The shell side (App Details and Uninstall… through Bazaar, its search
 # provider) is configured in files/dconf/13-tuna-compass and
@@ -27,6 +33,7 @@ sources:
 build-depends:
 - core/sandbox-tools.bst
 - freedesktop-sdk.bst:public-stacks/runtime-minimal.bst
+- freedesktop-sdk.bst:components/fuse3.bst
 
 variables:
   strip-binaries: ""
@@ -37,3 +44,4 @@ config:
   - install -Dm0644 tuna-curated.yaml "%{install-root}%{sysconfdir}/bazaar/tuna-curated.yaml"
   - install -Dm0644 albacore.jpg "%{install-root}%{sysconfdir}/bazaar/tuna-banner.jpg"
   - install -Dm0644 10-ohio-bazaar.preset "%{install-root}%{indep-libdir}/systemd/user-preset/10-ohio-bazaar.preset"
+  - install -Dm4755 "%{sysroot}%{bindir}/fusermount3" "%{install-root}%{bindir}/fusermount3"
