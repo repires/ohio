@@ -104,8 +104,6 @@ TRACKED = [
     ("bluefin/usbmuxd.bst", "usbmuxd", "review: unreleased branch head"),
     ("bluefin/shell-extensions/bazaar-companion.bst", "bazaar-companion extension",
      "review: unreleased branch head"),
-    ("bluefin/shell-extensions/budslink-companion.bst", "budslink-companion extension",
-     "review: unreleased branch head; local patch still applies"),
     # bluefin-bling is a monorepo: a layout change upstream breaks the install.
     ("bluefin/shell-extensions/syncthing-toggle.bst", "syncthing-toggle extension",
      "review: unreleased branch head; bluefin-bling layout changes break the install"),
@@ -175,6 +173,12 @@ PINNED = {
     # switching only writes SDDM configuration; Dakota uses GDM.
     "gaming/gamescope-session-steam.bst": "newer sessions need steamos-manager, which supports only SDDM",
     "iso/btrfs-progs.bst": "carries a mkfs patch that has to be checked against each release by hand",
+    # Upstream emptied its Gnome-Extension branch on 2026-09-20 (f76e866: the
+    # extension now ships as Bluetooth Battery Meter), so the branch head has
+    # no extension to build and the startup patch cannot apply.
+    "bluefin/shell-extensions/budslink-companion.bst": "upstream removed the extension from its "
+                                                       "Gnome-Extension branch; replace it with "
+                                                       "Bluetooth Battery Meter rather than track it",
     # Override of gnome-build-meta's core-deps/gnome-online-accounts.bst with
     # the patches from tuna-os/gnome-online-accounts (see the element).
     "tuna/gnome-online-accounts.bst": "the same tarball gnome-build-meta builds, plus a patch queue "
