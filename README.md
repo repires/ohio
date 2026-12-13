@@ -22,9 +22,9 @@ Ohio is [Bluefin Dakota](https://github.com/projectbluefin/dakota) with [Tuna De
 
 ## Get Ohio
 
-**Install media, built in your browser:** [iso.tunaos.org](https://iso.tunaos.org) builds a bootable USB image for Ohio. Pick Ohio, write it to a USB stick, and boot it.
+**Get Escape Hatch:** [Escape Hatch](https://github.com/tuna-os/escape-hatch/releases) is the app that puts Ohio on a computer. On Linux it can move this computer to Ohio: open it, pick Ohio, and follow the move. It does not offer Ohio for USB writing yet, so for a stick, use the browser builder below.
 
-**Or write it with Escape Hatch:** [Escape Hatch](https://github.com/tuna-os/escape-hatch) writes the Ohio installer image to a USB stick, and can also move a Windows machine straight to Ohio.
+**Or build the ISO in your browser:** [open the builder with Ohio filled in](https://iso.tunaos.org/?image=ghcr.io/tuna-os/ohio:stable). Build the ISO, download it, write it to a USB stick with [balenaEtcher](https://etcher.balena.io/), and boot it. The builder does not list Ohio yet, so the link fills in the image for you.
 
 **Already running a bootc system?** Switch in place and keep your accounts and data:
 
@@ -34,7 +34,11 @@ sudo bootc switch ghcr.io/tuna-os/ohio:stable
 
 Use `:testing` for the daily build.
 
-**Live ISO:** there is no direct ISO download, and no TunaOS image pushes the `.iso` file itself anywhere. The published medium is the installer image `ghcr.io/tuna-os/ohio-installer:ohio-tuna-<date>` on GHCR, cosign-signed, which the browser builder and Escape Hatch stream and write. The Live ISO behind it is built, signed, and boot-tested in CI and kept as a [GitHub Actions artifact](https://github.com/tuna-os/ohio/actions/workflows/build-iso.yml). Note the builder and Escape Hatch do not offer Ohio yet: the installer image is published, and offering it waits on the builder catalog admitting the cell.
+**How Ohio ships:** there is no `.iso` file to download. The published medium is the installer image `ghcr.io/tuna-os/ohio-installer:ohio-tuna-<date>` on GHCR, cosign-signed. The browser builder and Escape Hatch stream it and write the ISO or the stick. The Live ISO is built, signed, and boot-tested in CI.
+
+**Why Ohio is not listed yet:** the builder catalog covers tunaOS's own images only. Ohio is a sibling image, and the catalog has no path for siblings yet. Closing that gap is what lets the builder and Escape Hatch offer Ohio the way they offer the other images.
+
+Ohio is also listed on [tunaos.org/download](https://tunaos.org/download#ohio).
 
 > [!WARNING]
 > **Pre-alpha.** Use a VM or a machine you can reinstall. Remaining parity work is tracked in [#6](https://github.com/tuna-os/ohio/issues/6).
