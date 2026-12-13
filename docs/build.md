@@ -290,11 +290,11 @@ record dated 2011, which can only have been written under that build-epoch
 clock, with the date of the first synchronized boot.
 See [systemd-timesyncd.service(8)](https://www.freedesktop.org/software/systemd/man/latest/systemd-timesyncd.service.html).
 
-`patches/common/0006-fastfetch-drop-weekly-stats.patch` removes an input Ohio
-cannot provide. It drops the weekly user and Bazaar install count lines,
-because other images fill `fastfetch-user-count` and `bazaar-install-count`
-with a build-time network fetch that Ohio's sandboxed builds cannot make. Do
-not ship placeholder or invented counts in their place.
+Common prints its weekly user and Bazaar install count lines only when
+`fastfetch-user-count` and `bazaar-install-count` exist. Other images fill them
+with a build-time network fetch that Ohio's sandboxed builds cannot make, so
+Ohio ships neither file and fastfetch leaves both lines out. Do not ship
+placeholder or invented counts in their place.
 
 Run `just bst build bluefin/common.bst` to exercise the patches against the
 pinned source. A source rewrite that invalidates a patch must be reviewed, not
@@ -310,9 +310,8 @@ image.
 
 `bluefin/common.bst` imports Ghostty's GNOME profile from `projectbluefin/common`.
 In Dakota, which uses Ghostty as its primary terminal emulator:
-- `patches/common/0002-ghostty-dual-theme.patch` configures `theme = light:Catppuccin Latte,dark:Catppuccin Mocha`
-  so that Ghostty follows the GNOME Dark/Light style toggle button out of the box.
-  Drop this patch once common carries dual-theme by default.
+- Common's profile sets `theme = light:Catppuccin Latte,dark:Catppuccin Mocha`,
+  so Ghostty follows the GNOME Dark/Light style toggle button out of the box.
 - `patches/ghostty/0001-disable-resize-overlay-by-default.patch` sets the compiled-in
   default for `resize-overlay` to `never` in `elements/bluefin/ghostty.bst`. This ensures
   both existing and new user sessions avoid the Wayland resize feedback loop with

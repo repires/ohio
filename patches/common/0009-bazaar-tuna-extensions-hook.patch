@@ -11,8 +11,8 @@ Exit: never; Ohio-only.
 
 --- a/system_files/bluefin/etc/bazaar/bazaar.yaml
 +++ b/system_files/bluefin/etc/bazaar/bazaar.yaml
-@@ -166,3 +166,26 @@ hooks:
-             string: "Open Control Center (Features)"
+@@ -162,3 +162,26 @@ hooks:
+             string: "Open Control Center"
              style: suggested
      shell: exec python3 /run/host/etc/bazaar/hooks.py
 +
