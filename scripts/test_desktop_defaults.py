@@ -78,6 +78,17 @@ class FlatpakPreinstallTests(unittest.TestCase):
         status, _ = self.run_condition(255)
         self.assertEqual(status, 255)
 
+    def test_preinstall_pins_locale_present_in_extra_data_sandbox(self) -> None:
+        # apply_extra mounts only the base runtime, not the Locale extension,
+        # so the user's locale has no data there; LC_ALL=C.UTF-8 is shipped
+        # in the base runtime and flatpak copies LC_* into the sandbox.
+        environments = [
+            line.split("=", 1)[1]
+            for line in CONDITION.read_text().splitlines()
+            if line.startswith("Environment=")
+        ]
+        self.assertEqual(environments, ["LC_ALL=C.UTF-8"])
+
 
 class DesktopDefaultsTests(unittest.TestCase):
     def enabled_extensions(self) -> list[str]:
