@@ -104,12 +104,16 @@ class TunaExtensionPorts(unittest.TestCase):
         files_ext = (ROOT / "elements/tuna/valent-nautilus.bst").read_text()
         self.assertIn("nautilus-python/extensions/valent-nautilus.py", files_ext)
         preinstall = ROOT / "files/oci/bluefin-flatpak/preinstall.d/ca.andyholmes.Valent.preinstall"
-        self.assertIn("[Flatpak Preinstall ca.andyholmes.Valent]", preinstall.read_text())
+        preinstall_text = preinstall.read_text()
+        self.assertIn("[Flatpak Preinstall ca.andyholmes.Valent]", preinstall_text)
+        # ca.andyholmes.Valent has no 'stable' branch on Flathub; declaring
+        # Branch=stable makes the ref unresolvable (issue #188). Omit Branch
+        # to use the app's default branch.
+        self.assertNotIn("Branch=stable", preinstall_text)
         defaults = DEFAULTS.read_text()
         for keyfile in ("06-dakota-keybindings", "08-dakota-extension-defaults"):
             self.assertIn(f"distro.d/{keyfile}", defaults)
         self.assertIn("zz3-tuna-extensions.gschema.override", defaults)
-
     def test_tuna_desktop_installs_ports_when_present(self) -> None:
         element = (ROOT / "elements/tuna/tuna-desktop.bst").read_text()
         self.assertIn("-p tuna-extension-ports", element)

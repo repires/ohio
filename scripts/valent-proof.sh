@@ -23,6 +23,25 @@ if ! "${SSH[@]}" test -f /usr/share/tuna/extensions/org.tuna.extensions.Valent.t
     exit 0
 fi
 
+# Verify the declared ref resolves on at least one configured remote
+# before waiting for preinstall. A missing/unresolvable ref (e.g. filtered
+# remotes) fails fast with a clear message instead of a 10-minute timeout.
+# If the ref exists but Valent is not installed after the wait, the user
+# may have removed it deliberately; the installed check below still
+# reports that accurately.
+REF_AVAILABLE=false
+for remote in flathub flatpark; do
+    if "${SSH[@]}" flatpak remote-info --system "$remote" app/ca.andyholmes.Valent/x86_64/stable >/dev/null 2>&1 ||
+       "${SSH[@]}" flatpak remote-info --system "$remote" ca.andyholmes.Valent >/dev/null 2>&1; then
+        REF_AVAILABLE=true
+        break
+    fi
+done
+if [ "$REF_AVAILABLE" != true ]; then
+    echo "Valent ref is not available on any configured remote (flathub/flatpark); check remote filters or availability"
+    exit 1
+fi
+
 # The first-boot preinstall needs the network; give it time.
 for _ in $(seq 1 60); do
     "${SSH[@]}" flatpak info ca.andyholmes.Valent >/dev/null 2>&1 && break
