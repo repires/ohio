@@ -4,19 +4,15 @@ sources:
 - kind: git_repo
   url: github:projectbluefin/common.git
   track: main
-  ref: v2026.11-118-ge8874d66fbc3c3815d1cc2a8b2bc1ea3ab0c88fb
-# Dakota uses Ghostty as primary terminal: enable dual-theme to track GNOME Dark/Light style.
-# Drop this patch once common ships dual-theme by default.
-- kind: patch
-  path: patches/common/0002-ghostty-dual-theme.patch
+  ref: v2026.11-146-ge7623834324bcfc3333cea73ae8cbb5b0a84c011
+# 0002-ghostty-dual-theme is gone: common's Ghostty profile follows the
+# GNOME Dark/Light style itself now.
 # 0003-uwelcome-interactive-only is gone: common guards uwelcome on an
 # interactive terminal itself now.
 - kind: patch
   path: patches/common/0004-policy-drop-redhat-gpg-entries.patch
-# The weekly stats are fetched at build time elsewhere; Dakota builds have no
-# network, so drop the two lines rather than print missing-file errors.
-- kind: patch
-  path: patches/common/0006-fastfetch-drop-weekly-stats.patch
+# 0006-fastfetch-drop-weekly-stats is gone: common prints the weekly
+# stats lines only when their count files exist, and Ohio ships none.
 # Ohio's own update signatures: a sigstoreSigned scope for
 # ghcr.io/tuna-os/ohio that reads files/tuna/signing (installed below).
 - kind: patch
@@ -156,7 +152,8 @@ config:
       echo "ERROR: common's Bazaar hook text changed upstream or os-release has no NAME; re-fit the rebrand" >&2
       exit 1
     fi
-    sed -i -e "s/ on Bluefin / on ${OS_NAME} /g" -e "s/@OS_NAME@/${OS_NAME}/g" "${BAZAAR_YAML}"
+    sed -i -e "s/ on Bluefin / on ${OS_NAME} /g" -e "s/On Bluefin, /On ${OS_NAME}, /g" \
+      -e "s/@OS_NAME@/${OS_NAME}/g" "${BAZAAR_YAML}"
     if [ "$(sed -n '/Bluefin\|@OS_NAME@/p' "${BAZAAR_YAML}" | wc -l)" != 0 ]; then
       sed -n '/Bluefin\|@OS_NAME@/p' "${BAZAAR_YAML}" >&2
       echo "ERROR: Bazaar hook text above still names Bluefin; extend the rebrand" >&2
