@@ -1,0 +1,41 @@
+From: Hive <hive@tuna-os>
+Subject: [PATCH] keyboard: guard g_variant_unref against NULL
+
+g_settings_get_user_value() returns NULL when the user has not set
+the key. maybe_create_initial_settings() and
+maybe_convert_old_settings() unref results unconditionally,
+triggering "g_variant_unref: assertion 'value != NULL' failed"
+when xkb-options has no user value.
+
+Guard all three unref sites in gsd-keyboard-manager.c.
+
+Upstream-Status: Pending [tuna-os/ohio#184; not yet submitted upstream]
+
+--- a/plugins/keyboard/gsd-keyboard-manager.c
++++ b/plugins/keyboard/gsd-keyboard-manager.c
+@@ -286,8 +286,9 @@ maybe_convert_old_settings (GsdKeyboardManager *manager)
+         sources = g_settings_get_value (settings, KEY_INPUT_SOURCES);
+         if (g_variant_n_children (sources) < 1) {
+                 convert_libgnomekbd_layouts (settings);
+         }
+-        g_variant_unref (sources);
++        if (sources != NULL)
++                g_variant_unref (sources);
+ 
+         options = g_settings_get_strv (settings, KEY_KEYBOARD_OPTIONS);
+         if (g_strv_length (options) < 1)
+@@ -323,10 +324,13 @@ maybe_create_initial_settings (GsdKeyboardManager *manager)
+         sources = g_settings_get_value (settings, KEY_INPUT_SOURCES);
+         if (g_variant_n_children (sources) < 1)
+                 get_sources_from_xkb_config (manager);
+-        g_variant_unref (sources);
++        if (sources != NULL)
++                g_variant_unref (sources);
+ 
+         options = g_settings_get_user_value (settings, KEY_KEYBOARD_OPTIONS);
+         if (options == NULL)
+                 get_options_from_xkb_config (manager);
+-        g_variant_unref (options);
++        if (options != NULL)
++                g_variant_unref (options);
+ }
