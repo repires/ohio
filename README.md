@@ -34,7 +34,7 @@ sudo bootc switch ghcr.io/tuna-os/ohio:stable
 
 Use `:testing` for the daily build.
 
-**Live ISO:** there is no direct ISO download. Every build produces a signed Live ISO that is boot-tested in CI and kept as a [GitHub Actions artifact](https://github.com/tuna-os/ohio/actions/workflows/build-iso.yml); the installer image above is built from that same verified image.
+**Live ISO:** there is no direct ISO download, and no TunaOS image pushes the `.iso` file itself anywhere. The published medium is the installer image `ghcr.io/tuna-os/ohio-installer:ohio-tuna-<date>` on GHCR, cosign-signed, which the browser builder and Escape Hatch stream and write. The Live ISO behind it is built, signed, and boot-tested in CI and kept as a [GitHub Actions artifact](https://github.com/tuna-os/ohio/actions/workflows/build-iso.yml). Note the builder and Escape Hatch do not offer Ohio yet: the installer image is published, and offering it waits on the builder catalog admitting the cell.
 
 > [!WARNING]
 > **Pre-alpha.** Use a VM or a machine you can reinstall. Remaining parity work is tracked in [#6](https://github.com/tuna-os/ohio/issues/6).
