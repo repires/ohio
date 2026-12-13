@@ -232,7 +232,8 @@ jobs:
           set -euo pipefail
           DATE_TAG=$(date -u +%Y%m%d)
           # Dakota's streams: testing is the daily build (also :latest).
-          TAGS="testing testing-${DATE_TAG} latest ${GITHUB_SHA}"
+          # :nightly and :nightly-YYYYMMDD match the tag set tromso publishes.
+          TAGS="testing testing-${DATE_TAG} latest nightly nightly-${DATE_TAG} ${GITHUB_SHA}"
           digestfile="${RUNNER_TEMP}/push-digest"
           # Push once, then add the other tags on the registry by copying that
           # manifest by digest. Each podman push recompresses with zstd and
