@@ -210,6 +210,45 @@ class PamMigrateTests(unittest.TestCase):
         res = self.run_cli("check", "--root", str(root))
         self.assertEqual(res.returncode, 0, res.stdout)
 
+    def test_keyring_migrated_when_oo7_replaces_in_same_facility(self) -> None:
+        text = (
+            "session     optional      pam_umask.so silent\n"
+            "session     optional      pam_gnome_keyring.so\n"
+            "session     optional      pam_oo7.so\n"
+        )
+        root = self.make_tree(postlogin=text)
+        (root / "usr/lib/x86_64-linux-gnu/security/pam_oo7.so").write_bytes(b"ELF")
+        check = self.run_cli("check", "--root", str(root), "--json")
+        self.assertEqual(check.returncode, 1, check.stderr)
+        findings = json.loads(check.stdout)["findings"]
+        self.assertEqual(len(findings), 1)
+        self.assertEqual(findings[0]["severity"], "migratable")
+        self.assertIn("pam_oo7.so", findings[0]["reason"])
+        apply_res = self.run_cli("apply", "--root", str(root), "--json")
+        self.assertEqual(apply_res.returncode, 0, apply_res.stderr)
+        self.assertEqual(len(json.loads(apply_res.stdout)["applied"]), 1)
+        migrated = (root / "etc/pam.d/postlogin").read_text()
+        self.assertNotIn("pam_gnome_keyring.so", migrated)
+        self.assertIn("pam_oo7.so", migrated)
+
+    def test_keyring_without_oo7_or_enforcing_stays_manual_review(self) -> None:
+        cases = (
+            "session     optional      pam_gnome_keyring.so\n",
+            "session     required      pam_gnome_keyring.so\nsession     optional      pam_oo7.so\n",
+        )
+        for text in cases:
+            with self.subTest(text=text):
+                root = self.make_tree(postlogin=text)
+                (root / "usr/lib/x86_64-linux-gnu/security/pam_oo7.so").write_bytes(b"ELF")
+                check = self.run_cli("check", "--root", str(root), "--json")
+                self.assertEqual(check.returncode, 1, check.stderr)
+                findings = json.loads(check.stdout)["findings"]
+                self.assertEqual(findings[0]["severity"], "manual_review")
+                apply_res = self.run_cli("apply", "--root", str(root), "--json")
+                self.assertEqual(apply_res.returncode, 1)
+                self.assertEqual(json.loads(apply_res.stdout)["applied"], [])
+                self.assertEqual((root / "etc/pam.d/postlogin").read_text(), text)
+
     def test_when_pam_lastlog_exists_nothing_is_migrated(self) -> None:
         root = self.make_tree(with_lastlog=True, postlogin=CLASSIC_POSTLOGIN)
         res = self.run_cli("check", "--root", str(root))

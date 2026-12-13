@@ -39,6 +39,11 @@ from typing import Any
 # Only reviewed stale session modules whose removal cannot weaken auth policy.
 MIGRATABLE_STALE_SESSION_MODULES = frozenset({"pam_lastlog.so"})
 
+# Stale pam_gnome_keyring.so is migratable only when pam_oo7.so replaces it in
+# the same file and facility (see _plan_file_migration).
+KEYRING_MODULE = "pam_gnome_keyring.so"
+OO7_MODULE = "pam_oo7.so"
+
 # Standard PAM security directories searched inside --root when --security-dir
 # is not explicitly provided.
 STANDARD_SECURITY_DIRS = (
@@ -468,10 +473,22 @@ def _plan_file_migration(
     for idx in sorted(missing_entry_indices):
         e = entries[idx]
         base = os.path.basename(e.module_path)
+        keyring_replaced_by_oo7 = (
+            base == KEYRING_MODULE
+            and any(
+                other.kind == "rule"
+                and other.facility == e.facility
+                and os.path.basename(other.module_path) == OO7_MODULE
+                for other in entries
+            )
+        )
         if (
             e.facility == "session"
             and not e.optional_if_missing
-            and base in MIGRATABLE_STALE_SESSION_MODULES
+            and (
+                base in MIGRATABLE_STALE_SESSION_MODULES
+                or keyring_replaced_by_oo7
+            )
             and _is_non_enforcing_control(e.control)
         ):
             migratable_sess.add(entry_to_sess[idx])
@@ -485,7 +502,11 @@ def _plan_file_migration(
                     control=e.control,
                     module_path=e.module_path,
                     severity="migratable",
-                    reason=f"stale session module {base} is absent from the booted image",
+                    reason=(
+                        f"stale session module {base} is absent from the booted image"
+                        if not keyring_replaced_by_oo7
+                        else f"stale keyring module {base} replaced by pam_oo7.so in same {e.facility} facility"
+                    ),
                     gdm_reachable=bool(gdm_paths),
                     gdm_paths=gdm_paths,
                 )
@@ -599,7 +620,7 @@ def _plan_file_migration(
 
     migrated_text = "".join(out_chunks)
     if not migrated_text.strip():
-        migrated_text = "#%PAM-1.0\n# Stale pam_lastlog.so session references removed by ohio-pam-migrate\n"
+        migrated_text = "#%PAM-1.0\n# Stale session references removed by ohio-pam-migrate\n"
 
     plan = FilePlan(
         service=service,
