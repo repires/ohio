@@ -1,0 +1,33 @@
+Upstream-Status: Pending
+Exit: Drop once freedesktop-sdk's fuse3 component installs fusermount3
+with setuid bit and the 99-fuse3.rules udev rule.
+Subject: fuse3: ensure fusermount3 setuid and /dev/fuse udev rule
+
+The fuse3 component installs fusermount3 without the setuid bit, and
+the 99-fuse3.rules udev rule is missing. This causes revokefs-fuse to
+fail when Bazaar (running in sandbox) attempts Flatpak updates:
+
+  fusermount3: mount failed: Operation not permitted
+  bazaar: Error spawning revokefs-fuse: Child process exited with code 1
+
+Set chmod u+s on fusermount3 and install the 99-fuse3.rules udev rule
+that sets /dev/fuse mode to 0666 with group fuse, matching the upstream
+fuse3 package configuration.
+
+diff --git a/elements/components/fuse3.bst b/elements/components/fuse3.bst
+--- a/elements/components/fuse3.bst
++++ b/elements/components/fuse3.bst
+@@ -1,3 +1,3 @@
+ # SPDX-License-Identifier: MIT
+ 
+ kind: autotools
+@@ -10,6 +10,8 @@ sources:
+   - kind: tar
+     url: upstream:fuse3
+     track: '%{upstream-track}'
+     ref: '%{upstream-ref}'
+ 
++config:
++  install-commands:
++    - chmod u+s "%{install-root}/usr/bin/fusermount3"
++    - install -Dm644 /dev/stdin "%{install-root}/usr/lib/udev/rules.d/99-fuse3.rules" <<< 'KERNEL=="fuse", NAME="fuse", MODE="0666", GROUP="fuse"'
