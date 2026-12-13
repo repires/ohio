@@ -24,7 +24,7 @@ Ohio is [Bluefin Dakota](https://github.com/projectbluefin/dakota) with [Tuna De
 
 **Install media, built in your browser:** [iso.tunaos.org](https://iso.tunaos.org) builds a bootable USB image for Ohio. Pick Ohio, write it to a USB stick, and boot it.
 
-**Or write it with Escape Hatch:** [Escape Hatch](https://github.com/tuna-os/media-writer) writes the Ohio installer image to a USB stick, and can also move a Windows machine straight to Ohio.
+**Or write it with Escape Hatch:** [Escape Hatch](https://github.com/tuna-os/escape-hatch) writes the Ohio installer image to a USB stick, and can also move a Windows machine straight to Ohio.
 
 **Already running a bootc system?** Switch in place and keep your accounts and data:
 
@@ -66,7 +66,7 @@ Ohio follows `projectbluefin/dakota` and merges it regularly. Its own changes:
 | Plain install, then boot to the Tuna desktop with fastfetch in a terminal | [test-plain-install](.github/workflows/test-plain-install.yml) | passing |
 | LUKS install, Plymouth unlock, then boot | [test-luks-install](.github/workflows/test-luks-install.yml) | passing |
 | Speech: Spiel speaks with Piper, Orca on Spiel echoes keys through eSpeak NG and follows Say All by marks, `spd-say` speaks through Spiel (every audio check fails on silence) | [test-plain-install](.github/workflows/test-plain-install.yml), step "Speech proof" | new |
-| Utah OSTree to Ohio on btrfs+LUKS (`bootc-migrate`) | [media-writer#31](https://github.com/tuna-os/media-writer/pull/31) | passing on a branch run |
+| Utah OSTree to Ohio on btrfs+LUKS (`bootc-migrate`) | [media-writer#31](https://github.com/tuna-os/escape-hatch/pull/31) | passing on a branch run |
 
 Remaining parity work is tracked in [#6](https://github.com/tuna-os/ohio/issues/6). Tuna Desktop's own state is in its [v1 checklist](https://github.com/tuna-os/tuna-desktop/blob/main/docs/v1.md).
 
