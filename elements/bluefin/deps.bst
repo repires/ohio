@@ -148,6 +148,10 @@ depends:
 
   - bluefin/bindmounts.bst
   - bluefin/migrate-var-home-passwd.bst
+  # Removes NVIDIA module settings an earlier NVIDIA image left in /etc;
+  # a switch to a non-NVIDIA image keeps /etc, so they would otherwise
+  # request modules that are absent (ohio#155).
+  - bluefin/nvidia-stale-config-cleanup.bst
 
   - gnome-build-meta.bst:gnomeos-deps/snapd.bst
   # Incus — system container and VM manager.
