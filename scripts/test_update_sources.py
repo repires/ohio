@@ -799,80 +799,6 @@ class CliTests(unittest.TestCase):
                                 for e in updater.RELEASES if e != "bluefin/tailscale.bst"))
 
 
-class NextKernelPolicyTests(unittest.TestCase):
-    """Execute the PR-policy shell with stubbed git/gh, never mutate a remote."""
-
-    def policy(self, *, kernels=True, existing="7", fail_disable=False, auto_merge="true"):
-        workflow = (REPOSITORY / ".github/workflows/track-next-junctions.yml").read_text()
-        script = textwrap.dedent(workflow.split(
-            "      - name: Create or update PR against next\n", 1)[1].split("        run: |\n", 1)[1])
-        stub = r'''import json, os, pathlib, sys
-name, args = pathlib.Path(sys.argv[0]).name, sys.argv[1:]
-with open(os.environ["CALL_LOG"], "a") as log:
-    log.write(json.dumps([name, *args]) + "\n")
-if name == "git" and args[:3] == ["diff", "--cached", "--quiet"]:
-    sys.exit(1 if "--" not in args or os.environ["KERNEL_CHANGES"] == "1" else 0)
-if name == "gh":
-    if args[:2] == ["pr", "list"]:
-        print(os.environ["EXISTING_PR"])
-    elif args[:2] == ["pr", "view"] and "autoMergeRequest" in args:
-        print(os.environ["AUTO_MERGE"])
-    elif args[:2] in (["pr", "view"], ["pr", "create"]):
-        print("https://github.com/example/repo/pull/7")
-    elif "--disable-auto" in args and os.environ["FAIL_DISABLE"] == "1":
-        sys.exit(1)
-'''
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            for name in ("git", "gh"):
-                tool = root / name
-                tool.write_text(f"#!{sys.executable}\n" + stub)
-                tool.chmod(0o755)
-            log = root / "calls.jsonl"
-            result = subprocess.run(["bash", "-euo", "pipefail", "-c", script], cwd=root,
-                                    text=True, capture_output=True, env={**os.environ,
-                                    "PATH": f"{root}:{os.environ['PATH']}", "CALL_LOG": str(log),
-                                    "KERNEL_CHANGES": str(int(kernels)), "EXISTING_PR": existing,
-                                    "FAIL_DISABLE": str(int(fail_disable)), "AUTO_MERGE": auto_merge})
-            return result, [json.loads(line) for line in log.read_text().splitlines()]
-
-    def test_existing_kernel_pr_disables_auto_before_push(self):
-        result, calls = self.policy()
-        self.assertEqual(result.returncode, 0, result.stderr)
-        disabled = next(i for i, call in enumerate(calls) if "--disable-auto" in call)
-        pushed = next(i for i, call in enumerate(calls) if call[:2] == ["git", "push"])
-        self.assertLess(disabled, pushed)
-        self.assertFalse(any("--auto" in call for call in calls))
-
-    def test_kernel_pr_already_without_auto_can_be_refreshed(self):
-        result, calls = self.policy(auto_merge="false")
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertTrue(any(call[:2] == ["git", "push"] for call in calls))
-        self.assertFalse(any("--disable-auto" in call or "--auto" in call for call in calls))
-
-    def test_unknown_auto_merge_state_prevents_push(self):
-        result, calls = self.policy(auto_merge="")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertFalse(any(call[:2] == ["git", "push"] for call in calls))
-
-    def test_new_kernel_pr_does_not_enable_auto(self):
-        result, calls = self.policy(existing="")
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertTrue(any(call[:3] == ["gh", "pr", "create"] for call in calls))
-        self.assertFalse(any("--auto" in call for call in calls))
-
-    def test_junction_only_pr_retains_auto_merge(self):
-        result, calls = self.policy(kernels=False)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertTrue(any("--auto" in call for call in calls))
-        self.assertFalse(any("--disable-auto" in call for call in calls))
-
-    def test_failure_to_disable_auto_prevents_push(self):
-        result, calls = self.policy(fail_disable=True)
-        self.assertNotEqual(result.returncode, 0)
-        self.assertFalse(any(call[:2] == ["git", "push"] for call in calls))
-
-
 class GhosttyZigTests(unittest.TestCase):
     def setUp(self):
         spec = importlib.util.spec_from_file_location(
@@ -916,12 +842,7 @@ class WiringTests(unittest.TestCase):
         self.assertIn('just update-sources --group tarballs --record-dir "$RUNNER_TEMP/tracked"', text)
         self.assertIn("- name: Upload updates\n        if: ${{ !cancelled() }}", text)
         self.assertNotIn("source track", text)
-        for name in ("track-bst-sources.yml", "track-next-junctions.yml"):
-            self.assertIn("just update-sources --group core-junctions",
-                          (REPOSITORY / ".github/workflows" / name).read_text())
-        next_workflow = (REPOSITORY / ".github/workflows/track-next-junctions.yml").read_text()
-        self.assertIn("just update-sources --group kernels", next_workflow)
-        self.assertIn("elements/core/linux-fdsdk.bst elements/core/linux-ogc.bst", next_workflow)
+        self.assertIn("just update-sources --group core-junctions", text)
         justfile = (REPOSITORY / "Justfile").read_text()
         self.assertIn('[positional-arguments]\nupdate-sources *FLAGS:\n'
                       '    python3 scripts/update_sources.py "$@"', justfile)

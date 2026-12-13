@@ -1,0 +1,268 @@
+name: Test
+
+# Ohio's pull-request gates, modeled on tuna-os/tromso's test.yml: shell,
+# YAML and workflow lint, the Renovate config, `.bst` lint and `just`
+# parsing. The BuildStream graph gate is validate.yml (`just validate` runs
+# the unit tests and `bst show` over the default and NVIDIA images), and the
+# install E2E workflows run on pull requests themselves.
+#
+# The `changes` job maps the changed files to the jobs they can affect, and
+# every other job is skipped. A skipped job reports success, so the required
+# checks always report. If `changes` itself fails, every gate runs. A change
+# to this workflow runs everything.
+
+on:
+  pull_request:
+  push:
+    branches: [testing]
+  merge_group:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Kept equal to the bst-ci pin in build-ohio.yml.
+  BST_CI_REF: 8c5259b5ab6c5aae9a3222d71d9002e75c1621a6
+
+jobs:
+  changes:
+    name: Detect changed files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      shell: ${{ steps.classify.outputs.shell }}
+      yaml: ${{ steps.classify.outputs.yaml }}
+      workflows: ${{ steps.classify.outputs.workflows }}
+      renovate: ${{ steps.classify.outputs.renovate }}
+      bst: ${{ steps.classify.outputs.bst }}
+      just: ${{ steps.classify.outputs.just }}
+    steps:
+      - name: List changed files
+        id: list
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          PR: ${{ github.event.pull_request.number }}
+          PR_FILES: ${{ github.event.pull_request.changed_files }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
+        run: |
+          set -euo pipefail
+          all=true
+          : > "$RUNNER_TEMP/changed.txt"
+          case "$EVENT" in
+            pull_request)
+              # The files API lists at most 3000 files; above that, test all.
+              if [ "${PR_FILES:-0}" -le 3000 ]; then
+                gh api --paginate "repos/$REPO/pulls/$PR/files?per_page=100" \
+                  --jq '.[] | .filename, (.previous_filename // empty)' > "$RUNNER_TEMP/changed.txt"
+                all=false
+              fi
+              ;;
+            push)
+              # The compare API lists at most 300 files; a new branch has no base.
+              if [[ ! "$BEFORE" =~ ^0+$ ]]; then
+                gh api "repos/$REPO/compare/$BEFORE...$AFTER" \
+                  --jq '.files[] | .filename, (.previous_filename // empty)' > "$RUNNER_TEMP/changed.txt"
+                [ "$(wc -l < "$RUNNER_TEMP/changed.txt")" -ge 300 ] || all=false
+              fi
+              ;;
+          esac
+          echo "all=$all" >> "$GITHUB_OUTPUT"
+          echo "Changed files (all=$all):"
+          cat "$RUNNER_TEMP/changed.txt"
+
+      - name: Map changed files to jobs
+        id: classify
+        env:
+          ALL: ${{ steps.list.outputs.all }}
+          CHANGED: ${{ runner.temp }}/changed.txt
+        run: |
+          set -euo pipefail
+          all=$ALL
+          shell=false yaml=false workflows=false renovate=false bst=false
+          just=false
+          while IFS= read -r f; do
+            [ -n "$f" ] || continue
+            case "$f" in .github/workflows/test.yml) all=true ;; esac
+            case "$f" in *.sh|*.bash) shell=true ;; esac
+            case "$f" in *.yml|*.yaml) yaml=true ;; esac
+            case "$f" in .github/workflows/*|.github/actions/*|.github/actionlint.yaml) workflows=true ;; esac
+            case "$f" in renovate.json) renovate=true ;; esac
+            case "$f" in *.bst) bst=true ;; esac
+            case "$f" in Justfile|iso.justfile|*.just) just=true ;; esac
+          done < "$CHANGED"
+
+          if [ "$all" = true ]; then
+            shell=true yaml=true workflows=true renovate=true bst=true
+            just=true
+          fi
+
+          {
+            echo "shell=$shell"
+            echo "yaml=$yaml"
+            echo "workflows=$workflows"
+            echo "renovate=$renovate"
+            echo "bst=$bst"
+            echo "just=$just"
+          } | tee -a "$GITHUB_OUTPUT" >> "$GITHUB_STEP_SUMMARY"
+
+  shellcheck:
+    name: shellcheck
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.shell == 'true') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install shellcheck 0.11.0
+        run: python3 -m pip install --user shellcheck-py==0.11.0.1
+
+      - name: Run shellcheck
+        # files/linux holds kernel-config fragments that the kernel elements
+        # source; they have no shebang by design, and a directive line would
+        # change those elements' cache keys.
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(git ls-files '*.sh' '*.bash' ':!:files/linux/*')
+          printf 'Checking %s scripts\n' "${#files[@]}"
+          shellcheck --severity=error "${files[@]}"
+
+  yamllint:
+    name: yamllint
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.yaml == 'true') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install yamllint 1.38.0
+        run: python3 -m pip install --user yamllint==1.38.0
+
+      - name: Run yamllint
+        run: |
+          set -euo pipefail
+          git ls-files -z '*.yml' '*.yaml' | xargs -0 yamllint --format github --config-file .yamllint.yml
+
+  actionlint:
+    name: actionlint
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.workflows == 'true') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install actionlint v1.7.12
+        run: |
+          curl -fsSL -o actionlint.tar.gz \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  actionlint.tar.gz" | sha256sum -c
+          tar -xzf actionlint.tar.gz actionlint
+          chmod +x actionlint
+
+      - name: Run actionlint (with shellcheck)
+        # -ignore: actionlint <= v1.7.12 predates the `queue` concurrency key
+        # (GitHub changelog 2026-05-07). Drop once rhysd/actionlint#657 ships.
+        run: |
+          ./actionlint -color \
+            -ignore 'unexpected key "queue" for "concurrency" section' \
+            .github/workflows/*.yml
+
+  renovate-config:
+    name: Renovate Config Validate
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.renovate == 'true') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Renovate 44 needs Node 24.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+
+      - name: Validate renovate.json
+        run: npx --yes --package renovate@44.251.0 -- renovate-config-validator --strict --no-global renovate.json
+
+  lint-bst:
+    name: lint .bst files
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.bst == 'true') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Checkout bst-ci scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: tuna-os/bst-ci
+          ref: ${{ env.BST_CI_REF }}
+          path: .bst-ci
+          persist-credentials: false
+
+      - name: Lint .bst files
+        # Every element is linted; on a pull request the added and changed
+        # ones are also checked for junction dependencies nothing else uses.
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: |
+          set -euo pipefail
+          python3 -m pip install --user pyyaml
+          files=()
+          if [ "$EVENT" = pull_request ]; then
+            git fetch origin "$PR_BASE_REF" --depth=1
+            mapfile -t files < <(git diff --name-only --diff-filter=AM "origin/${PR_BASE_REF}"...HEAD -- 'elements/*.bst')
+          fi
+          if [ "${#files[@]}" -gt 0 ]; then
+            printf 'Changed .bst files:\n'
+            printf '  %s\n' "${files[@]}"
+            python3 .bst-ci/scripts/lint_bst.py elements --check-new "${files[@]}"
+          else
+            python3 .bst-ci/scripts/lint_bst.py elements
+          fi
+
+  just-parse:
+    name: Just Parse
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.just == 'true') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Just
+        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0 # zizmor: ignore[unpinned-tools]
+
+      - name: Parse justfiles
+        run: |
+          just --summary > /dev/null
+          just --evaluate > /dev/null
+          just --justfile iso.justfile --working-directory . --summary > /dev/null

@@ -141,15 +141,13 @@ update-sources *FLAGS:
 # Complete offline validation gate for developers and CI.
 [group('dev')]
 validate:
-    python3 scripts/check_publish_workflow.py
-    python3 -m unittest scripts.test_check_publish_workflow
-    python3 -m unittest scripts.test_ownership_metadata scripts.test_ownership_oci scripts.test_ownership_overlay scripts.test_oci_append_layer scripts.test_compare_oci_layers scripts.test_ownership_recipes scripts.test_sync_next
+    python3 -m unittest scripts.test_ownership_metadata scripts.test_ownership_oci scripts.test_ownership_overlay scripts.test_oci_append_layer scripts.test_compare_oci_layers scripts.test_ownership_recipes
     python3 -m unittest scripts.test_image_variants scripts.test_track_bundle scripts.test_update_sources
     python3 -m unittest scripts.test_desktop_defaults scripts.test_goa_override scripts.test_gtk_override scripts.test_gcc_override scripts.test_branding scripts.test_bst_wrapper scripts.test_tuna_extensions scripts.test_incus_packaging
     python3 -m unittest scripts.test_live_iso scripts.test_live_installer scripts.test_pr_test
     python3 -m unittest scripts.test_tuna_live_iso scripts.test_initramfs_list
     python3 -m unittest discover -s scripts -p 'test_devmode*.py' -v
-    python3 -m unittest scripts.test_release scripts.test_stable_release scripts.test_auto_promote
+    python3 -m unittest scripts.test_stable_release scripts.test_auto_promote
     python3 -m unittest scripts.test_render_card
     python3 -m unittest scripts.test_image_signing
     just bst show --deps all oci/bluefin.bst
@@ -158,8 +156,7 @@ validate:
 # Usage: just release [--apply] [sha=<full-40-character-SHA>]
 # Dispatches tuna-os/ohio's promote-stable.yml on testing. Without --apply it
 # is a dry run: the candidate is selected and verified and the ISO and install
-# gates run, but no tag moves. (scripts/release.py is Dakota's and dispatches
-# projectbluefin/dakota; Ohio does not use it.)
+# gates run, but no tag moves.
 
 # Dispatch Ohio's stable promotion (dry run unless --apply).
 [group('release')]
