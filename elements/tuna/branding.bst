@@ -16,6 +16,8 @@ sources:
 - kind: local
   path: files/tuna/branding
 - kind: local
+  path: files/tuna/branding/bluefin
+- kind: local
   path: files/branding/generated/rootfs
   directory: generated
 - kind: remote
@@ -39,6 +41,10 @@ config:
     install -Dm644 albacore.jpg "%{install-root}%{datadir}/backgrounds/tunaos/tunaos-default.jpg"
     install -Dm644 tunaos-wallpapers.xml \
       "%{install-root}%{datadir}/gnome-background-properties/tunaos-wallpapers.xml"
+    # Monthly bluefin dynamic wallpaper XMLs (referenced by bluefin-dynamic-wallpaper timer)
+    for i in 01 02 03 04 05 06 07 08 09 10 11 12; do
+      install -Dm644 "${i}-bluefin.xml" "%{install-root}%{datadir}/backgrounds/bluefin/${i}-bluefin.xml"
+    done
     # Wallpaper, accent, Run a Command's terminal and the dock.
     install -Dm644 zz2-ohio-branding.gschema.override \
       "%{install-root}%{datadir}/glib-2.0/schemas/zz2-ohio-branding.gschema.override"
