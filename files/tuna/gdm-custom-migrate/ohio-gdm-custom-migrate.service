@@ -1,0 +1,19 @@
+[Unit]
+Description=Reconcile a retained GDM custom.conf with Ohio's Tuna session
+Documentation=https://github.com/tuna-os/ohio/issues/170
+After=local-fs.target
+# The migration must finish before GDM reads /etc/gdm/custom.conf and before
+# automatic login starts a user manager.
+Before=display-manager.service
+Before=gdm.service
+Before=systemd-user-sessions.service
+Before=accounts-daemon.service
+ConditionPathExists=/usr/share/ohio/gdm/custom.conf
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/ohio-gdm-custom-migrate
+
+[Install]
+WantedBy=multi-user.target
