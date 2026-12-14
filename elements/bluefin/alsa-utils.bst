@@ -53,10 +53,17 @@ variables:
   # image-based OS) which is correct, so it is not overridden; the tmpfiles.d
   # entry installed below creates it. The optional tools are disabled to keep
   # build-deps and footprint minimal.
+  #
+  # NOTE: The per-card udev rule 90-alsa-restore.rules runs early in boot,
+  # before /var/lib/alsa/asound.state is reliably available, causing
+  # exit code 2 failures on cards without state (e.g. pcsp, HDMI). The later
+  # global alsa-restore.service handles restore correctly after the state
+  # file is present. Disabling the udev rule avoids premature failures while
+  # preserving restoration via the systemd service.
   conf-local: >-
     --sbindir=%{bindir}
     --with-systemdsystemunitdir=%{indep-libdir}/systemd/system
-    --with-udev-rules-dir=%{indep-libdir}/udev/rules.d
+    --disable-udev
     --enable-alsamixer
     --disable-bat
     --disable-alsaloop
