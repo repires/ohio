@@ -28,6 +28,10 @@ sources:
 # Ohio's curated row (tuna/bazaar.bst) ahead of Bluefin's page.
 - kind: patch
   path: patches/common/0010-bazaar-tuna-curated-row-first.patch
+# Ohio's ChairLift help links and Report.desktop Comment point at Ohio/TunaOS, not Bluefin.
+# (docs/feedback-loop.md; tuna-os/ohio#163)
+- kind: patch
+  path: patches/common/0011-0011-chairlift-config.patch
 - kind: git_module
   url: github:projectbluefin/branding/
   path: bluefin-branding

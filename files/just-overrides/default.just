@@ -80,15 +80,15 @@ device-info:
     echo ""
     just report
 
-# Open the Dakota issue tracker in your browser.
+# Open the Ohio issue tracker in your browser.
 # Usage: ujust file-issue
 file-issue:
     #!/usr/bin/bash
     TEMPLATE=$(gum choose "Bug report" "Feature request" "Help this project")
     case "$TEMPLATE" in
-        Bug*)     URL="https://github.com/projectbluefin/dakota/issues/new?template=bug-report.yml" ;;
-        Feature*) URL="https://github.com/projectbluefin/dakota/issues/new?template=feature-request.yml" ;;
-        Help*)    URL="https://github.com/projectbluefin/dakota/issues/new?template=help-this-project.yml" ;;
+        Bug*)     URL="https://github.com/tuna-os/ohio/issues/new?template=bug-report.yml" ;;
+        Feature*) URL="https://github.com/tuna-os/ohio/issues/new?template=feature-request.yml" ;;
+        Help*)    URL="https://github.com/tuna-os/ohio/issues/new?template=help-this-project.yml" ;;
     esac
     echo "Opening: $URL"
     xdg-open "$URL" 2>/dev/null || echo "Could not open browser. Visit: $URL"
@@ -100,7 +100,7 @@ confirm issue_number:
     set -euo pipefail
 
     ISSUE="{{issue_number}}"
-    REPO="projectbluefin/dakota"
+    REPO="tuna-os/ohio"
 
     echo "📋 Confirming you also experience issue #${ISSUE}..."
     echo ""
@@ -181,7 +181,7 @@ verify issue_number:
     set -euo pipefail
 
     ISSUE="{{issue_number}}"
-    REPO="projectbluefin/dakota"
+    REPO="tuna-os/ohio"
 
     echo "🔍 Verifying fix for issue #${ISSUE}..."
     echo ""

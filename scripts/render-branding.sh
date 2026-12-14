@@ -62,6 +62,16 @@ fi
 "$python" "$src/scripts/branding/render-sibling-branding.py" \
 	--root "$src" --sibling "$SIBLING_ID" --out "${work}/generated" >/dev/null
 
+# Ohio owns its issue tracker (tuna-os/ohio#163). The upstream renderer stamps
+# tunaos/issues for every sibling, so rewrite the three URL keys to Ohio's.
+for f in \
+	"${work}/generated/os-release" \
+	"${work}/generated/branding.env" \
+	"${work}/generated/rootfs/usr/share/tunaos/sibling-branding.env" \
+	"${work}/generated/rootfs/usr/share/tunaos/sibling-os-release"; do
+	sed -i 's|https://github.com/tuna-os/tunaos/issues/|https://github.com/tuna-os/ohio/issues/|g' "$f"
+done
+
 if [[ "$mode" == check ]]; then
 	if ! git diff --no-index --stat --exit-code "$OUT" "${work}/generated"; then
 		echo "files/branding/generated/ differs from tunaos.toml at ${TUNAOS_COMMIT}." >&2

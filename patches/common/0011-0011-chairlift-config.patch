@@ -1,0 +1,89 @@
+Upstream-Status: Inappropriate [Ohio-specific ChairLift config and Report.desktop updates]
+
+# ChairLift configuration for Ohio (tunaOS). The bootc policy and /usr/share/chairlift/config.yml
+# come from common.bst. Ohio overrides the website, issues and chat URLs to align with
+# Ohio's project, while preserving the rest of the configuration.
+
+# Exit: apply if ChairLift config.yml is present and update the website, issues and chat URLs.
+
+--- a/system_files/shared/usr/share/chairlift/config.yml
++++ b/system_files/shared/usr/share/chairlift/config.yml
+@@ -17,3 +17,3 @@
+     updates_page:
+       bootc_status_group:
+         enabled: true
+       flatpak_updates_group:
+         enabled: true
+       brew_updates_group:
+         enabled: true
+       brew_trust_group:
+         enabled: true
+       # Update policy on Bluefin belongs to uupd (silent background staging,
+       # 6-hour timer + AC connect; user reboots on their own schedule).
+       # Upstream's updates_page schema is a fixed set of groups: as of the
+       # pinned v26.10.5 release, the five above plus
+       # automatic_updates_group and channel_group, which we leave unlisted so
+       # they keep upstream's defaults. automatic_updates_group is only an
+       # on/off switch for the host's own unattended-update timer (uupd here)
+       # and hides itself where no such timer exists; it is not a competing
+       # scheduler. ChairLift's bootc group is a manual "stage now" action
+       # only, so nothing competes with uupd.
+       # Do NOT invent a group to express this policy — an unknown group key
+       # fails ChairLift's strict schema validation and disables the entire
+       # app (see docs/skills/brew-lifecycle/SKILL.md).
+-    website: https://projectbluefin.io/
++    website: https://tunaos.org/
+-    issues: https://issues.projectbluefin.io/
++    issues: https://github.com/tuna-os/ohio/issues/
+-    chat: https://docs.projectbluefin.io/
++    chat: https://docs.tuna-os.org/
+  applications_page:
+    brew_group:
+      enabled: true
+    brew_bundles_group:
+      enabled: true
+      bundles_paths:
+        - /usr/share/ublue-os/homebrew
+
+maintenance_page:
+  maintenance_cleanup_group:
+    enabled: false
+  maintenance_freespace_group:
+    enabled: true
+  reset_group:
+    enabled: false
+
+features_page:
+  # Upstream defines features_group as the system features managed by updex
+  # (requires the `updex` command), and updex is not present on Bluefin.
+  # Unlike bootc staging, no updex helper ships on the image, so this stays
+  # off regardless of the polkit fix in frostyard/chairlift#54 — flip only
+  # if/when updex ever ships on Bluefin.
+  features_group:
+    enabled: false
+
+help_page:
+  # ChairLift titles these "Visit project website", "Report a problem", and
+  # "Browse documentation"; the third key is named chat for compatibility.
+  help_resources_group:
+    enabled: true
+-    website: https://projectbluefin.io/
++    website: https://tunaos.org/
+-    issues: https://issues.projectbluefin.io/
++    issues: https://github.com/tuna-os/ohio/issues/
+-    chat: https://docs.projectbluefin.io/
++    chat: https://docs.tuna-os.org/
+--- a/system_files/shared/usr/share/applications/io.projectbluefin.Report.desktop
++++ b/system_files/shared/usr/share/applications/io.projectbluefin.Report.desktop
+@@ -9,7 +9,7 @@
+ Type=Application
+ Name=Report a Problem
+ GenericName=Problem Reporter
+-Comment=Report a bug, crash, freeze or error to Bluefin with a reviewed system report
++Comment=Report a bug, crash, freeze or error to Ohio with a reviewed system report
+ Exec=/home/linuxbrew/.linuxbrew/bin/bluefin-report-wrapper
+ Icon=io.projectbluefin.Report
+ Terminal=false
+ Categories=Utility;X-GNOME-Utilities;GTK;
+ Keywords=bug;crash;freeze;error;issue;problem;report;feedback;support;help;logs;diagnostics;troubleshoot;GitHub;systemd;
+ StartupNotify=true

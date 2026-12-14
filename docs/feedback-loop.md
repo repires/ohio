@@ -13,11 +13,14 @@ by a human who reviews it first and owns it afterward.
 
 ## The Data Donation Principle
 
-A `ujust report` submission is a deliberate, informed data donation. The Report
-a Problem app shows the scrubbed payload for review before the issue is filed,
-then publishes the issue itself with the user's `gh` login and attaches the
-report to it (a secret gist only as a fallback). The user controls what leaves
-their machine. This is not telemetry. It is a voluntary act of trust.
+A `ujust report` submission is a deliberate, informed data donation. Use the Ohio
+issue tracker at <https://github.com/tuna-os/ohio>. `ujust report` does not target
+Ohio yet — it still files at Bluefin. File here manually; a maintainer reads every
+report and routes it. `ujust confirm` / `ujust verify` already target Ohio once the
+`REPO` override lands. The Report a Problem app shows the scrubbed payload for review
+before the issue is filed, then publishes the issue itself with the user's `gh` login
+and attaches the report to it (a secret gist only as a fallback). The user controls
+what leaves their machine. This is not telemetry. It is a voluntary act of trust.
 
 Automation exists to serve that donation. Without it, a maintainer spends the
 first round of triage asking the same questions every time: can you reproduce
