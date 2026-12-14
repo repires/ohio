@@ -34,6 +34,15 @@ sudo bootc switch ghcr.io/tuna-os/ohio:stable
 
 Use `:testing` for the daily build.
 
+**Retained kernel arguments:** A switch keeps kernel arguments from the previous deployment. If `bluetooth.disable_ertm=1` is present, `bluetoothd` reports `setsockopt(L2CAP_OPTIONS): Invalid argument (22)` at startup, and L2CAP profile listeners (AVCTP, Message Notification, File Transfer, Object Push, Message Access, Phone Book Access) fail to start when Settings activates OBEX. Check with `cat /sys/module/bluetooth/parameters/disable_ertm` — `Y` means ERTM is disabled. Remove the argument and reboot:
+
+```sh
+sudo bootc kargs remove --karg bluetooth.disable_ertm
+sudo reboot
+```
+
+Ohio does not ship `bluetooth.disable_ertm` in `kargs.d`; its installed `kargs.d` holds the zswap and splash settings only. Removing the argument changes only machines that carry the legacy value, not local boot options on other machines.
+
 **How Ohio ships:** there is no `.iso` file to download. The published medium is the installer image `ghcr.io/tuna-os/ohio-installer:ohio-tuna-<date>` on GHCR, cosign-signed. The browser builder and Escape Hatch stream it and write the ISO or the stick. The Live ISO is built, signed, and boot-tested in CI.
 
 **Why Ohio is not listed yet:** the builder catalog covers tunaOS's own images only. Ohio is a sibling image, and the catalog has no path for siblings yet. Closing that gap is what lets the builder and Escape Hatch offer Ohio the way they offer the other images.
