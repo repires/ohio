@@ -141,7 +141,7 @@ class OCISnapshotTests(unittest.TestCase):
             extracted = base / "root"
             extracted.mkdir()
             with tarfile.open(layer) as archive:
-                archive.extractall(extracted, filter="data")
+                archive.extractall(extracted)
             self.assertEqual(metadata.snapshot(extracted), expected)
 
     def test_device_numbers_from_real_device_stat(self):

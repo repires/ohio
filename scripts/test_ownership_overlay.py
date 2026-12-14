@@ -92,7 +92,7 @@ class FinalizeOverlayTests(unittest.TestCase):
         root.mkdir()
         for layer in manifest["layers"]:
             with tarfile.open(layout / "blobs/sha256" / layer["digest"].split(":")[1]) as archive:
-                archive.extractall(root, filter="data")
+                archive.extractall(root)
                 # tarfile cannot restore symlink mtimes; Podman's export does.
                 for member in archive:
                     if member.issym():

@@ -121,7 +121,7 @@ class OwnershipMetadataTests(unittest.TestCase):
             exported = tmp / "exported"
             exported.mkdir()
             with tarfile.open(layer) as archive:
-                archive.extractall(exported, filter="data")
+                archive.extractall(exported)
             link_mtime = source["snapshot"]["usr/bin/link"]["mtime_ns"]
             os.utime(exported / "usr/bin/link", ns=(link_mtime, link_mtime), follow_symlinks=False)
             release = exported / "usr/lib/os-release"
