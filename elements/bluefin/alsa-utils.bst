@@ -13,8 +13,8 @@ description: |
   We build alsa-utils to provide standard ALSA userland tools (alsamixer,
   amixer, aplay/arecord, speaker-test, aconnect/aseqnet, iecset) along with the
   mixer-state machinery: alsactl, its systemd units (statically enabled via
-  sound.target.wants/ by `make install`), the udev rule that restores per-card
-  state on hotplug, and the init database.
+  sound.target.wants/ by `make install`), and the init database. The per-card
+  udev rule is deliberately not installed (see install-commands below).
 
 sources:
 - kind: tar
@@ -54,16 +54,17 @@ variables:
   # entry installed below creates it. The optional tools are disabled to keep
   # build-deps and footprint minimal.
   #
-  # NOTE: The per-card udev rule 90-alsa-restore.rules runs early in boot,
-  # before /var/lib/alsa/asound.state is reliably available, causing
-  # exit code 2 failures on cards without state (e.g. pcsp, HDMI). The later
-  # global alsa-restore.service handles restore correctly after the state
-  # file is present. Disabling the udev rule avoids premature failures while
-  # preserving restoration via the systemd service.
+  # NOTE: 90-alsa-restore.rules runs early in boot before
+  # /var/lib/alsa/asound.state is reliably available, causing exit code 2
+  # failures on cards without state (e.g. pcsp, HDMI). The later global
+  # alsa-restore.service handles restore correctly after the state file is
+  # present, so the udev rule is removed after `make install` below: the
+  # premature per-card failures disappear while restoration stays visible
+  # through the systemd service.
   conf-local: >-
     --sbindir=%{bindir}
     --with-systemdsystemunitdir=%{indep-libdir}/systemd/system
-    --disable-udev
+    --with-udev-rules-dir=%{indep-libdir}/udev/rules.d
     --enable-alsamixer
     --disable-bat
     --disable-alsaloop
@@ -88,6 +89,7 @@ config:
   - rm -rf "%{install-root}%{mandir}"
   - rm -rf "%{install-root}%{datadir}/locale"
   - rm -rf "%{install-root}%{libdir}/alsa-topology"
+  - rm -f "%{install-root}%{indep-libdir}/udev/rules.d/90-alsa-restore.rules"
   # alsactl keeps the mixer state in /var/lib/alsa/asound.state, and nothing
   # creates that directory: an image's /var reaches a machine only at its
   # first install, never on update. Without it `alsactl store` at shutdown
