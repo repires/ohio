@@ -58,6 +58,7 @@ depends:
   - bluefin/bluefin-docs.bst
   - bluefin/user-avatars.bst
   - bluefin/just-overrides.bst
+  - bluefin/bluetooth-ertm-kargs.bst
   - bluefin/zswap-config.bst
   - tuna/splash-kargs.bst
   - bluefin/kexec-disable.bst
